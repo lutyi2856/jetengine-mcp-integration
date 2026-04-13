@@ -47,30 +47,44 @@ class Relations_Handler {
                     'error' => 'JetEngine или модуль Relations не активен'
                 );
             }
-            
+
             $active_relations = jet_engine()->relations->get_active_relations();
             $relations_data = array();
-            
+
             if (!empty($active_relations)) {
                 foreach ($active_relations as $rel_id => $relation) {
+                    if (!is_object($relation) || !method_exists($relation, 'get_relation_name')) {
+                        continue;
+                    }
+
                     $relation_info = array(
                         'id' => $rel_id,
                         'name' => $relation->get_relation_name(),
                         'parent_object' => $relation->get_args('parent_object'),
                         'child_object' => $relation->get_args('child_object'),
                     );
-                    
+
                     if ($include_details) {
-                        $relation_info = array_merge($relation_info, array(
+                        $detail_data = array(
                             'parent_control' => $relation->get_args('parent_control'),
                             'child_control' => $relation->get_args('child_control'),
-                            'is_single_parent' => $relation->is_single_parent(),
-                            'is_single_child' => $relation->is_single_child(),
-                            'has_meta_fields' => !empty($relation->get_meta_fields()),
-                            'meta_fields' => $relation->get_meta_fields(),
                             'rest_api_enabled' => !empty($relation->get_args('rest_api_enabled')),
                             'rest_base_url' => rest_url('/jet-rel/' . $rel_id),
-                        ));
+                        );
+
+                        if (method_exists($relation, 'is_single_parent')) {
+                            $detail_data['is_single_parent'] = $relation->is_single_parent();
+                        }
+                        if (method_exists($relation, 'is_single_child')) {
+                            $detail_data['is_single_child'] = $relation->is_single_child();
+                        }
+                        if (method_exists($relation, 'get_meta_fields')) {
+                            $meta_fields = $relation->get_meta_fields();
+                            $detail_data['has_meta_fields'] = !empty($meta_fields);
+                            $detail_data['meta_fields'] = $meta_fields;
+                        }
+
+                        $relation_info = array_merge($relation_info, $detail_data);
                     }
                     
                     $relations_data[] = $relation_info;
@@ -126,9 +140,15 @@ class Relations_Handler {
             
             switch ($context) {
                 case 'children':
+                    if (!method_exists($relation, 'get_children')) {
+                        return array('success' => false, 'error' => 'Метод get_children не поддерживается в текущей версии JetEngine');
+                    }
                     $raw_items = $relation->get_children($object_id, 'ids');
                     break;
                 case 'parents':
+                    if (!method_exists($relation, 'get_parents')) {
+                        return array('success' => false, 'error' => 'Метод get_parents не поддерживается в текущей версии JetEngine');
+                    }
                     $raw_items = $relation->get_parents($object_id, 'ids');
                     break;
                 default:

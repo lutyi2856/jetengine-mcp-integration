@@ -39,10 +39,10 @@ class Options_Handler {
                 );
             }
 
-            if (!jet_engine()->options_pages) {
+            if (!jet_engine()->options_pages || !isset(jet_engine()->options_pages->data)) {
                 return array(
                     'success' => false,
-                    'error' => 'Модуль Options Pages JetEngine не активен'
+                    'error' => 'Модуль Options Pages JetEngine не активен или не инициализирован'
                 );
             }
 
@@ -104,10 +104,10 @@ class Options_Handler {
                 );
             }
 
-            if (!jet_engine()->options_pages) {
+            if (!jet_engine()->options_pages || !isset(jet_engine()->options_pages->registered_pages)) {
                 return array(
                     'success' => false,
-                    'error' => 'Модуль Options Pages JetEngine не активен'
+                    'error' => 'Модуль Options Pages JetEngine не активен или не инициализирован'
                 );
             }
 
@@ -168,10 +168,10 @@ class Options_Handler {
                 );
             }
 
-            if (!jet_engine()->options_pages) {
+            if (!jet_engine()->options_pages || !isset(jet_engine()->options_pages->registered_pages)) {
                 return array(
                     'success' => false,
-                    'error' => 'Модуль Options Pages JetEngine не активен'
+                    'error' => 'Модуль Options Pages JetEngine не активен или не инициализирован'
                 );
             }
 
@@ -239,10 +239,10 @@ class Options_Handler {
                 );
             }
 
-            if (!jet_engine()->options_pages) {
+            if (!jet_engine()->options_pages || !isset(jet_engine()->options_pages->registered_pages)) {
                 return array(
                     'success' => false,
-                    'error' => 'Модуль Options Pages JetEngine не активен'
+                    'error' => 'Модуль Options Pages JetEngine не активен или не инициализирован'
                 );
             }
 

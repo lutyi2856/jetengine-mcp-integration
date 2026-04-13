@@ -84,15 +84,33 @@ class Main {
             if (file_exists(JETENGINE_MCP_PLUGIN_DIR . 'vendor/autoload.php')) {
                 require_once JETENGINE_MCP_PLUGIN_DIR . 'vendor/autoload.php';
             }
-            
+
             // Загружаем WordPress Feature API напрямую если через Composer не установлен
-            if (file_exists(JETENGINE_MCP_PLUGIN_DIR . 'vendor/automattic/wp-feature-api/wp-feature-api.php')) {
+            if (!function_exists('wp_register_feature') && file_exists(JETENGINE_MCP_PLUGIN_DIR . 'vendor/automattic/wp-feature-api/wp-feature-api.php')) {
                 require_once JETENGINE_MCP_PLUGIN_DIR . 'vendor/automattic/wp-feature-api/wp-feature-api.php';
             }
         }
-        
+
+        // Проверяем что Feature API загрузился
+        if (!function_exists('wp_register_feature')) {
+            add_action('admin_notices', array($this, 'feature_api_missing_notice'));
+            error_log('JetEngine MCP Integration: WordPress Feature API не загружен. Установите: composer require automattic/wp-feature-api');
+            return;
+        }
+
         // Инициализируем плагин после загрузки зависимостей
         $this->init();
+    }
+
+    /**
+     * Уведомление об отсутствии Feature API
+     */
+    public function feature_api_missing_notice() {
+        echo '<div class="notice notice-error"><p>';
+        echo '<strong>JetEngine MCP Integration:</strong> ';
+        echo 'WordPress Feature API не найден. MCP-инструменты не зарегистрированы. ';
+        echo 'Установите Feature API: <code>cd wp-content/plugins/jetengine-mcp-integration/ && composer require automattic/wp-feature-api</code>';
+        echo '</p></div>';
     }
     
     /**

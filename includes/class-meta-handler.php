@@ -32,9 +32,13 @@ class Meta_Handler {
      */
     public function get_meta_fields_schema($args) {
         try {
-            $post_type = $args['post_type'];
+            $post_type = sanitize_key($args['post_type'] ?? '');
             $detailed = $args['detailed'] ?? false;
-            
+
+            if (empty($post_type)) {
+                return array('success' => false, 'error' => 'Параметр post_type обязателен');
+            }
+
             if (!current_user_can('edit_posts')) {
                 return array(
                     'success' => false,
@@ -68,9 +72,13 @@ class Meta_Handler {
      */
     public function update_jetengine_meta($args) {
         try {
-            $post_id = $args['post_id'];
+            $post_id = absint($args['post_id'] ?? 0);
             $validate = $args['validate'] ?? true;
-            
+
+            if (empty($post_id)) {
+                return array('success' => false, 'error' => 'Параметр post_id обязателен и должен быть числом');
+            }
+
             if (!current_user_can('edit_post', $post_id)) {
                 return array(
                     'success' => false,
@@ -313,8 +321,11 @@ class Meta_Handler {
     public function get_jetengine_fields_schema($post_type, $detailed = false) {
         $schema = array();
         
-        if (function_exists('jet_engine') && jet_engine()->meta_boxes) {
+        if (function_exists('jet_engine') && jet_engine()->meta_boxes && method_exists(jet_engine()->meta_boxes, 'get_meta_fields_for_object')) {
             $meta_fields = jet_engine()->meta_boxes->get_meta_fields_for_object($post_type);
+            if (!is_array($meta_fields)) {
+                return $schema;
+            }
             
             foreach ($meta_fields as $field) {
                 $field_info = array(
