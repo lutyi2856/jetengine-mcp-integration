@@ -606,12 +606,9 @@ class Feature_Registrar {
                     ),
                     'terms' => array(
                         'type' => 'array',
-                        'description' => 'Массив ID или slug терминов для привязки',
+                        'description' => 'Массив ID или slug терминов для привязки (числовые ID передавать как строки: "42")',
                         'items' => array(
-                            'anyOf' => array(
-                                array('type' => 'integer'),
-                                array('type' => 'string')
-                            )
+                            'type' => 'string',
                         ),
                     ),
                     'append' => array(
